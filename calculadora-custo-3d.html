@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0c0f">
+<meta name="description" content="Calculadora gratuita de custo de impressão 3D. Calcule filamento, energia, mão de obra, comissão de marketplace e preço de venda. FDM e Resina.">
+<meta property="og:title" content="Calculadora de Custo 3D — Smanioto">
+<meta property="og:description" content="Calcule o custo real e preço de venda das suas peças 3D. Filamento, resina, energia, comissão ML/Shopee e mais.">
+<meta property="og:type" content="website">
+<meta name="robots" content="index, follow">
+<title>Calculadora de Custo 3D — Smanioto</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --surface: #16161a;
+  --border: #2a2a32;
+  --text: #e8e6e3;
+  --text-muted: #72717a;
+  --accent: #f59e0b;
+  --accent-dim: rgba(245,158,11,0.12);
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --radius: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.container{max-width:480px;margin:0 auto;padding:20px 16px 100px}
+.brand-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 0 0}
+.brand-bar .brand-name{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase}
+.brand-bar .brand-line{width:20px;height:1.5px;background:var(--accent);opacity:.5}
+.header{text-align:center;padding:24px 0 20px}
+.header-icon{width:48px;height:48px;background:var(--accent-dim);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:22px}
+.header h1{font-size:22px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
+.header p{font-size:13px;color:var(--text-muted);font-weight:300}
+.tab-switcher{display:flex;background:var(--surface);border-radius:var(--radius);padding:4px;margin-bottom:24px;border:1px solid var(--border)}
+.tab-btn{flex:1;background:0 0;border:none;color:var(--text-muted);font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;padding:12px 8px;border-radius:9px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.tab-btn.active-fdm{background:var(--accent);color:#000;box-shadow:0 2px 8px var(--accent-dim)}
+.tab-btn.active-resin{background:var(--purple);color:#000;box-shadow:0 2px 8px var(--purple-dim)}
+.tab-btn .tab-icon{font-size:16px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.section{margin-bottom:20px}
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.section-label .dot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.section-label .dot-p{width:6px;height:6px;border-radius:50%;background:var(--purple)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.card+.card{margin-top:10px}
+.printer-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.printer-btn{background:var(--surface);border:1.5px solid var(--border);border-radius:10px;padding:12px 10px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:left}
+.printer-btn:active{transform:scale(.97)}
+.printer-btn.sel-y{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 1px var(--accent)}
+.printer-btn.sel-p{border-color:var(--purple);background:var(--purple-dim);box-shadow:0 0 0 1px var(--purple)}
+.printer-btn .watts{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);margin-top:2px;display:block}
+.printer-btn.sel-y .watts{color:var(--accent)}
+.printer-btn.sel-p .watts{color:var(--purple)}
+.custom-watts{margin-top:8px;display:none}.custom-watts.show{display:block}
+.input-row{display:flex;gap:10px;align-items:flex-end}.input-row>*{flex:1}
+.field{margin-bottom:14px}.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:400}
+.field label .unit{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-muted);opacity:.7}
+.input-wrap{position:relative;display:flex;align-items:center}
+.input-wrap input{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:500;outline:none;transition:border-color .15s}
+.input-wrap input::placeholder{color:var(--text-muted);opacity:.4;font-size:13px}
+.input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.input-wrap input.fp:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-dim)}
+.input-wrap .suffix{position:absolute;right:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);pointer-events:none}
+.optional-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;padding:2px 0}
+.optional-header span{font-size:12px;color:var(--text-muted)}
+.toggle-track{width:36px;height:20px;background:var(--border);border-radius:10px;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-track.on{background:var(--accent)}.toggle-track.on-p{background:var(--purple)}
+.toggle-track .toggle-thumb{width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform .2s}
+.toggle-track.on .toggle-thumb,.toggle-track.on-p .toggle-thumb{transform:translateX(16px)}
+.optional-fields{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.optional-fields.open{max-height:350px}
+.info-box{border-radius:8px;padding:10px 12px;margin-top:12px;display:flex;align-items:center;gap:8px;font-size:12px}
+.info-box.y{background:var(--accent-dim);color:var(--accent)}
+.info-box.p{background:var(--purple-dim);color:var(--purple)}
+.info-box .val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px}
+.tariff-note{font-size:11px;color:var(--text-muted);margin-top:8px;line-height:1.5}
+.roi-mode{display:flex;background:var(--bg);border-radius:8px;padding:3px;margin-bottom:14px}
+.roi-mode button{flex:1;background:0 0;border:none;color:var(--text-muted);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;padding:8px;border-radius:6px;cursor:pointer;transition:all .15s}
+.roi-mode button.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.calc-btn{width:100%;padding:16px;border:none;border-radius:var(--radius);font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:-.3px;transition:all .15s;margin-top:8px}
+.calc-btn:active{transform:scale(.98)}
+.calc-btn.y{background:var(--accent);color:#000}.calc-btn.y:active{background:#d97706}
+.calc-btn.p{background:var(--purple);color:#000}.calc-btn.p:active{background:#8b5cf6}
+.results{display:none;margin-top:20px}.results.show{display:block;animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.result-total{background:var(--surface);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:12px}
+.result-total.by{border:1.5px solid var(--accent);box-shadow:0 0 20px var(--accent-dim)}
+.result-total.bp{border:1.5px solid var(--purple);box-shadow:0 0 20px var(--purple-dim)}
+.result-total .label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.result-total .value{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700}
+.result-total.by .value{color:var(--accent)}.result-total.bp .value{color:var(--purple)}
+.result-sale{background:var(--green-dim);border:1.5px solid var(--green);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:12px;box-shadow:0 0 20px rgba(34,197,94,.1)}
+.result-sale .label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.result-sale .value{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--green)}
+.result-sale .sub{font-size:12px;color:var(--text-muted);margin-top:4px}
+.breakdown{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.breakdown-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);padding:12px 16px 8px}
+.breakdown-row{display:flex;justify-content:space-between;padding:10px 16px;font-size:13px;border-top:1px solid var(--border)}
+.breakdown-row:first-of-type{border-top:none}
+.breakdown-row .bk-label{color:var(--text-muted)}
+.breakdown-row .bk-val{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--text)}
+.insta-cta{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-top:24px;text-decoration:none;transition:all .15s}
+.insta-cta:active{transform:scale(.98)}.insta-cta:hover{border-color:var(--accent)}
+.insta-cta .insta-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff}
+.insta-cta .insta-text{flex:1}
+.insta-cta .insta-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:1px}
+.insta-cta .insta-handle{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent)}
+.insta-cta .insta-arrow{color:var(--text-muted);font-size:16px}
+@media(max-width:480px){.container{padding:16px 14px 100px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand-bar"><span class="brand-line"></span><span class="brand-name">Smanioto</span><span class="brand-line"></span></div>
+  <div class="header"><div class="header-icon">⚙️</div><h1>Custo de Impressão 3D</h1><p>Calcule o custo real e preço de venda</p></div>
+
+  <!-- TABS -->
+  <div class="tab-switcher">
+    <button class="tab-btn active-fdm" id="tabFdm" onclick="switchTab('fdm')"><span class="tab-icon">🧵</span> Filamento</button>
+    <button class="tab-btn" id="tabResin" onclick="switchTab('resin')"><span class="tab-icon">💧</span> Resina</button>
+  </div>
+
+  <!-- ===== FDM ===== -->
+  <div class="tab-panel active" id="panel-fdm">
+    <div class="section">
+      <div class="section-label"><span class="dot"></span> Impressora</div>
+      <div class="printer-grid" id="fdmGrid">
+        <button class="printer-btn" data-watts="125" onclick="selFdm(this)">Ender 3 / S1<span class="watts">~125W médio</span></button>
+        <button class="printer-btn" data-watts="100" onclick="selFdm(this)">Ender 3 V3<span class="watts">~100W médio</span></button>
+        <button class="printer-btn" data-watts="120" onclick="selFdm(this)">K1 / K1C<span class="watts">~120W médio</span></button>
+        <button class="printer-btn" data-watts="200" onclick="selFdm(this)">K1 Max<span class="watts">~200W médio</span></button>
+        <button class="printer-btn" data-watts="95" onclick="selFdm(this)">Bambu A1<span class="watts">~95W médio</span></button>
+        <button class="printer-btn" data-watts="45" onclick="selFdm(this)">Bambu A1 Mini<span class="watts">~45W médio</span></button>
+        <button class="printer-btn" data-watts="100" onclick="selFdm(this)">Bambu P1S<span class="watts">~100W médio</span></button>
+        <button class="printer-btn" data-watts="120" onclick="selFdm(this)">Bambu X1C<span class="watts">~120W médio</span></button>
+        <button class="printer-btn" data-watts="80" onclick="selFdm(this)">Centauri Carbon<span class="watts">~80W médio</span></button>
+        <button class="printer-btn" data-watts="0" onclick="selFdm(this)">Outra<span class="watts">Digitar watts</span></button>
+      </div>
+      <div class="custom-watts" id="fdmCW"><div class="field"><div class="input-wrap"><input type="number" id="fdmCWin" placeholder="Ex: 250" inputmode="numeric"><span class="suffix">W</span></div></div></div>
+      <div class="tariff-note" style="margin-top:10px">Consumo médio real durante impressão PLA, não potência máxima da fonte.</div>
+    </div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Filamento</div><div class="card"><div class="input-row"><div class="field"><label>Peso usado <span class="unit">(g)</span></label><div class="input-wrap"><input type="number" id="fdmG" placeholder="0" inputmode="decimal"><span class="suffix">g</span></div></div><div class="field"><label>Custo do kg <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="fdmKg" placeholder="0,00" inputmode="decimal" step="0.01"><span class="suffix">R$</span></div></div></div></div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Tempo de Impressão</div><div class="card"><div class="input-row"><div class="field"><label>Horas</label><div class="input-wrap"><input type="number" id="fdmH" placeholder="0" inputmode="numeric" min="0"><span class="suffix">h</span></div></div><div class="field"><label>Minutos</label><div class="input-wrap"><input type="number" id="fdmM" placeholder="0" inputmode="numeric" min="0" max="59"><span class="suffix">min</span></div></div></div><div id="fdmEI" class="info-box y" style="display:none"><span>⚡</span><span>Custo energia: <span class="val" id="fdmEC">R$ 0,00</span></span></div></div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Tarifa de Energia</div><div class="card"><div class="field"><label>Custo por kWh <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="fdmT" placeholder="0,90" value="0.90" inputmode="decimal" step="0.01"><span class="suffix">R$/kWh</span></div></div><div class="tariff-note">Média Brasil ~R$ 0,90/kWh.</div></div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Custos Adicionais</div><div class="card">
+      <div class="field"><label>Embalagem <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="fdmEmb" placeholder="0,00" inputmode="decimal" step="0.01"><span class="suffix">R$</span></div></div>
+      <div class="optional-header" onclick="togFdm()"><span>Mão de obra (opcional)</span><div class="toggle-track" id="fdmTog"><div class="toggle-thumb"></div></div></div>
+      <div class="optional-fields" id="fdmOF">
+        <div class="field" style="margin-top:12px"><label>Tempo de trabalho na peça</label><div class="input-row"><div class="input-wrap"><input type="number" id="fdmMoH" placeholder="0" inputmode="numeric" min="0"><span class="suffix">h</span></div><div class="input-wrap"><input type="number" id="fdmMoM" placeholder="0" inputmode="numeric" min="0" max="59"><span class="suffix">min</span></div></div></div>
+        <div class="field"><label>Valor da sua hora <span class="unit">(R$/h)</span></label><div class="input-wrap"><input type="number" id="fdmMoV" placeholder="0,00" inputmode="decimal" step="0.01"><span class="suffix">R$/h</span></div></div>
+        <div id="fdmMoP" class="info-box y" style="display:none"><span>🔧</span><span>Custo mão de obra: <span class="val" id="fdmMoPV">R$ 0,00</span></span></div>
+      </div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Margem de Lucro</div><div class="card">
+      <div class="roi-mode" id="fdmRM"><button class="active" onclick="fdmRoi('p')">% de Lucro</button><button onclick="fdmRoi('f')">R$ Lucro fixo</button></div>
+      <div class="field" id="fdmRP"><label>Margem desejada</label><div class="input-wrap"><input type="number" id="fdmRPv" placeholder="50" inputmode="decimal"><span class="suffix">%</span></div></div>
+      <div class="field" id="fdmRF" style="display:none"><label>Lucro por peça</label><div class="input-wrap"><input type="number" id="fdmRFv" placeholder="10,00" inputmode="decimal" step="0.01"><span class="suffix">R$</span></div></div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Plataforma de Venda</div><div class="card">
+      <div class="field"><label>Comissão da plataforma <span class="unit">(%)</span></label><div class="input-wrap"><input type="number" id="fdmComis" placeholder="0" inputmode="decimal" step="0.1"><span class="suffix">%</span></div></div>
+      <div class="tariff-note" style="margin-top:0;margin-bottom:12px">Ex: ML ~16-19%, Shopee ~20%, venda direta = 0%</div>
+      <div class="field"><label>Frete por envio <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="fdmFrete" placeholder="0,00" inputmode="decimal" step="0.01"><span class="suffix">R$</span></div></div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot"></span> Imposto sobre Faturamento</div><div class="card">
+      <div class="field"><label>Alíquota de imposto <span class="unit">(%)</span></label><div class="input-wrap"><input type="number" id="fdmImp" placeholder="0" inputmode="decimal" step="0.1"><span class="suffix">%</span></div></div>
+      <div class="tariff-note" style="margin-top:0">MEI ~5% do salário mínimo (fixo). Simples Nacional varia. Deixe 0 se não se aplica.</div>
+    </div></div>
+    <button class="calc-btn y" onclick="calcFdm()">Calcular Custo Total</button>
+    <div class="results" id="fdmRes">
+      <div class="result-total by"><div class="label">Custo Total</div><div class="value" id="fdmTot">R$ 0,00</div></div>
+      <div class="result-sale" id="fdmSB" style="display:none"><div class="label">Preço de Venda Sugerido</div><div class="value" id="fdmSP">R$ 0,00</div><div class="sub" id="fdmSS"></div></div>
+      <div class="breakdown"><div class="breakdown-title">Detalhamento</div>
+        <div class="breakdown-row"><span class="bk-label">Filamento</span><span class="bk-val" id="fBk1">R$ 0,00</span></div>
+        <div class="breakdown-row"><span class="bk-label">Energia</span><span class="bk-val" id="fBk2">R$ 0,00</span></div>
+        <div class="breakdown-row"><span class="bk-label">Embalagem</span><span class="bk-val" id="fBk3">R$ 0,00</span></div>
+        <div class="breakdown-row" id="fBk4r" style="display:none"><span class="bk-label">Mão de obra</span><span class="bk-val" id="fBk4">R$ 0,00</span></div>
+        <div class="breakdown-row" id="fBk5r" style="display:none"><span class="bk-label">Frete</span><span class="bk-val" id="fBk5">R$ 0,00</span></div>
+        <div class="breakdown-row" id="fBk6r" style="display:none"><span class="bk-label">Comissão plataforma</span><span class="bk-val" id="fBk6">R$ 0,00</span></div>
+        <div class="breakdown-row" id="fBk7r" style="display:none"><span class="bk-label">Imposto</span><span class="bk-val" id="fBk7">R$ 0,00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RESINA ===== -->
+  <div class="tab-panel" id="panel-resin">
+    <div class="section">
+      <div class="section-label"><span class="dot-p"></span> Impressora</div>
+      <div class="printer-grid" id="rGrid">
+        <button class="printer-btn" data-watts="50" onclick="selRes(this)">Elegoo Mars 4<span class="watts">~50W médio</span></button>
+        <button class="printer-btn" data-watts="12" onclick="selRes(this)">Mars 4 DLP<span class="watts">~12W médio</span></button>
+        <button class="printer-btn" data-watts="72" onclick="selRes(this)">Mars 4 Ultra<span class="watts">~72W médio</span></button>
+        <button class="printer-btn" data-watts="75" onclick="selRes(this)">Saturn 3 / 4<span class="watts">~75W médio</span></button>
+        <button class="printer-btn" data-watts="80" onclick="selRes(this)">Saturn 4 Ultra<span class="watts">~80W médio</span></button>
+        <button class="printer-btn" data-watts="55" onclick="selRes(this)">Photon Mono 4<span class="watts">~55W médio</span></button>
+        <button class="printer-btn" data-watts="80" onclick="selRes(this)">Photon M7 Pro<span class="watts">~80W médio</span></button>
+        <button class="printer-btn" data-watts="0" onclick="selRes(this)">Outra<span class="watts">Digitar watts</span></button>
+      </div>
+      <div class="custom-watts" id="rCW"><div class="field"><div class="input-wrap"><input type="number" id="rCWin" placeholder="Ex: 60" inputmode="numeric" class="fp"><span class="suffix">W</span></div></div></div>
+      <div class="tariff-note" style="margin-top:10px">Sem mesa aquecida — consumo médio muito menor que FDM.</div>
+    </div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Resina</div><div class="card"><div class="input-row"><div class="field"><label>Volume usado <span class="unit">(mL)</span></label><div class="input-wrap"><input type="number" id="rMl" placeholder="0" inputmode="decimal" class="fp"><span class="suffix">mL</span></div></div><div class="field"><label>Custo por litro <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rCL" placeholder="0,00" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div></div></div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Tempo de Impressão</div><div class="card"><div class="input-row"><div class="field"><label>Horas</label><div class="input-wrap"><input type="number" id="rH" placeholder="0" inputmode="numeric" min="0" class="fp"><span class="suffix">h</span></div></div><div class="field"><label>Minutos</label><div class="input-wrap"><input type="number" id="rM" placeholder="0" inputmode="numeric" min="0" max="59" class="fp"><span class="suffix">min</span></div></div></div><div id="rEI" class="info-box p" style="display:none"><span>⚡</span><span>Custo energia: <span class="val" id="rEC">R$ 0,00</span></span></div></div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Tarifa de Energia</div><div class="card"><div class="field"><label>Custo por kWh <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rT" placeholder="0,90" value="0.90" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$/kWh</span></div></div></div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Consumíveis (Pós-Processamento)</div><div class="card">
+      <div class="field"><label>Álcool isopropílico (IPA) por peça <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rIpa" placeholder="0,50" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div>
+      <div class="field"><label>Luvas / papel / outros <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rCons" placeholder="0,30" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div>
+      <div class="tariff-note">Estime por peça. Ex: 1L de IPA = R$25, rende ~50 peças = R$0,50/peça.</div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Custos Adicionais</div><div class="card">
+      <div class="field"><label>Embalagem <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rEmb" placeholder="0,00" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div>
+      <div class="optional-header" onclick="togRes()"><span>Mão de obra (opcional)</span><div class="toggle-track" id="rTog"><div class="toggle-thumb"></div></div></div>
+      <div class="optional-fields" id="rOF">
+        <div class="field" style="margin-top:12px"><label>Tempo de trabalho na peça</label><div class="input-row"><div class="input-wrap"><input type="number" id="rMoH" placeholder="0" inputmode="numeric" min="0" class="fp"><span class="suffix">h</span></div><div class="input-wrap"><input type="number" id="rMoM" placeholder="0" inputmode="numeric" min="0" max="59" class="fp"><span class="suffix">min</span></div></div></div>
+        <div class="field"><label>Valor da sua hora <span class="unit">(R$/h)</span></label><div class="input-wrap"><input type="number" id="rMoV" placeholder="0,00" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$/h</span></div></div>
+        <div id="rMoP" class="info-box p" style="display:none"><span>🔧</span><span>Custo mão de obra: <span class="val" id="rMoPV">R$ 0,00</span></span></div>
+      </div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Margem de Lucro</div><div class="card">
+      <div class="roi-mode" id="rRM"><button class="active" onclick="rRoi('p')">% de Lucro</button><button onclick="rRoi('f')">R$ Lucro fixo</button></div>
+      <div class="field" id="rRP"><label>Margem desejada</label><div class="input-wrap"><input type="number" id="rRPv" placeholder="50" inputmode="decimal" class="fp"><span class="suffix">%</span></div></div>
+      <div class="field" id="rRF" style="display:none"><label>Lucro por peça</label><div class="input-wrap"><input type="number" id="rRFv" placeholder="10,00" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Plataforma de Venda</div><div class="card">
+      <div class="field"><label>Comissão da plataforma <span class="unit">(%)</span></label><div class="input-wrap"><input type="number" id="rComis" placeholder="0" inputmode="decimal" step="0.1" class="fp"><span class="suffix">%</span></div></div>
+      <div class="tariff-note" style="margin-top:0;margin-bottom:12px">Ex: ML ~16-19%, Shopee ~20%, venda direta = 0%</div>
+      <div class="field"><label>Frete por envio <span class="unit">(R$)</span></label><div class="input-wrap"><input type="number" id="rFrete" placeholder="0,00" inputmode="decimal" step="0.01" class="fp"><span class="suffix">R$</span></div></div>
+    </div></div>
+    <div class="section"><div class="section-label"><span class="dot-p"></span> Imposto sobre Faturamento</div><div class="card">
+      <div class="field"><label>Alíquota de imposto <span class="unit">(%)</span></label><div class="input-wrap"><input type="number" id="rImp" placeholder="0" inputmode="decimal" step="0.1" class="fp"><span class="suffix">%</span></div></div>
+      <div class="tariff-note" style="margin-top:0">MEI ~5% do salário mínimo (fixo). Simples Nacional varia. Deixe 0 se não se aplica.</div>
+    </div></div>
+    <button class="calc-btn p" onclick="calcRes()">Calcular Custo Total</button>
+    <div class="results" id="rRes">
+      <div class="result-total bp"><div class="label">Custo Total</div><div class="value" id="rTot">R$ 0,00</div></div>
+      <div class="result-sale" id="rSB" style="display:none"><div class="label">Preço de Venda Sugerido</div><div class="value" id="rSP">R$ 0,00</div><div class="sub" id="rSS"></div></div>
+      <div class="breakdown"><div class="breakdown-title">Detalhamento</div>
+        <div class="breakdown-row"><span class="bk-label">Resina</span><span class="bk-val" id="rBk1">R$ 0,00</span></div>
+        <div class="breakdown-row"><span class="bk-label">Energia</span><span class="bk-val" id="rBk2">R$ 0,00</span></div>
+        <div class="breakdown-row"><span class="bk-label">IPA + Consumíveis</span><span class="bk-val" id="rBk3">R$ 0,00</span></div>
+        <div class="breakdown-row"><span class="bk-label">Embalagem</span><span class="bk-val" id="rBk4">R$ 0,00</span></div>
+        <div class="breakdown-row" id="rBk5r" style="display:none"><span class="bk-label">Mão de obra</span><span class="bk-val" id="rBk5">R$ 0,00</span></div>
+        <div class="breakdown-row" id="rBk6r" style="display:none"><span class="bk-label">Frete</span><span class="bk-val" id="rBk6">R$ 0,00</span></div>
+        <div class="breakdown-row" id="rBk7r" style="display:none"><span class="bk-label">Comissão plataforma</span><span class="bk-val" id="rBk7">R$ 0,00</span></div>
+        <div class="breakdown-row" id="rBk8r" style="display:none"><span class="bk-label">Imposto</span><span class="bk-val" id="rBk8">R$ 0,00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTAGRAM -->
+  <a href="https://www.instagram.com/smanioto.ecom/" target="_blank" rel="noopener" class="insta-cta">
+    <div class="insta-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></div>
+    <div class="insta-text"><div class="insta-title">Mais conteúdo sobre impressão 3D como negócio</div><div class="insta-handle">@smanioto.ecom</div></div>
+    <span class="insta-arrow">›</span>
+  </a>
+</div>
+
+<script>
+let fW=0,rW=0,fRm='p',rRm='p',fOp=false,rOp=false;
+const $=id=>document.getElementById(id);
+const v=id=>Math.max(0,parseFloat($(id).value)||0);
+const fmt=n=>{n=Math.abs(n)<0.005?0:n;return'R$ '+n.toFixed(2).replace('.',',');};
+
+// Clamp minutes to 0-59 on any minute input
+document.querySelectorAll('input[max="59"]').forEach(el=>{
+  el.addEventListener('blur',function(){
+    let val=parseInt(this.value);
+    if(isNaN(val))return;
+    if(val>59)this.value='59';
+    if(val<0)this.value='0';
+  });
+});
+
+// Prevent negative on all number inputs
+document.querySelectorAll('input[type="number"]').forEach(el=>{
+  el.addEventListener('blur',function(){
+    if(this.value!==''&&parseFloat(this.value)<0)this.value='0';
+  });
+});
+
+function switchTab(t){
+  $('tabFdm').className='tab-btn'+(t==='fdm'?' active-fdm':'');
+  $('tabResin').className='tab-btn'+(t==='resin'?' active-resin':'');
+  $('panel-fdm').className='tab-panel'+(t==='fdm'?' active':'');
+  $('panel-resin').className='tab-panel'+(t==='resin'?' active':'');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// === FDM ===
+function selFdm(b){document.querySelectorAll('#fdmGrid .printer-btn').forEach(x=>x.classList.remove('sel-y'));b.classList.add('sel-y');const w=+b.dataset.watts;if(w===0){$('fdmCW').classList.add('show');fW=v('fdmCWin');}else{$('fdmCW').classList.remove('show');fW=w;}updFE();}
+$('fdmCWin').oninput=function(){fW=Math.max(0,parseFloat(this.value)||0);updFE();};
+$('fdmH').oninput=updFE;$('fdmM').oninput=updFE;$('fdmT').oninput=updFE;
+function updFE(){const h=v('fdmH')+v('fdmM')/60,t=v('fdmT');if(fW>0&&h>0&&t>0){$('fdmEC').textContent=fmt((fW/1000)*h*t);$('fdmEI').style.display='flex';}else{$('fdmEI').style.display='none';}}
+function togFdm(){fOp=!fOp;$('fdmTog').classList.toggle('on',fOp);$('fdmOF').classList.toggle('open',fOp);if(!fOp){['fdmMoH','fdmMoM','fdmMoV'].forEach(i=>$(i).value='');$('fdmMoP').style.display='none';}}
+function gFMo(){return(v('fdmMoH')+v('fdmMoM')/60)*v('fdmMoV');}
+function uFMo(){const c=gFMo();if(c>0){$('fdmMoPV').textContent=fmt(c);$('fdmMoP').style.display='flex';}else{$('fdmMoP').style.display='none';}}
+['fdmMoH','fdmMoM','fdmMoV'].forEach(i=>$(i).oninput=uFMo);
+function fdmRoi(m){fRm=m;const b=document.querySelectorAll('#fdmRM button');b[0].classList.toggle('active',m==='p');b[1].classList.toggle('active',m==='f');$('fdmRP').style.display=m==='p'?'block':'none';$('fdmRF').style.display=m==='f'?'block':'none';}
+
+function calcFdm(){
+  const cF=(v('fdmG')/1000)*v('fdmKg'),tH=v('fdmH')+v('fdmM')/60,cE=(fW/1000)*tH*v('fdmT'),emb=v('fdmEmb'),mo=fOp?gFMo():0;
+  const frete=v('fdmFrete'),comis=Math.min(v('fdmComis'),99)/100,imp=Math.min(v('fdmImp'),99)/100;
+  const custoProd=cF+cE+emb+mo;
+
+  // Reset all conditional rows
+  ['fBk4r','fBk5r','fBk6r','fBk7r'].forEach(id=>$(id).style.display='none');
+
+  $('fdmTot').textContent=fmt(custoProd);$('fBk1').textContent=fmt(cF);$('fBk2').textContent=fmt(cE);$('fBk3').textContent=fmt(emb);
+  if(mo>0){$('fBk4r').style.display='flex';$('fBk4').textContent=fmt(mo);}
+  if(frete>0){$('fBk5r').style.display='flex';$('fBk5').textContent=fmt(frete);}
+
+  const pct=v('fdmRPv'),fix=v('fdmRFv'),sb=$('fdmSB');
+  let precoBase=0;
+  if(fRm==='p'&&pct>0){precoBase=custoProd*(1+pct/100);}
+  else if(fRm==='f'&&fix>0){precoBase=custoProd+fix;}
+
+  if(precoBase>0){
+    let precoComFrete=precoBase+frete;
+    let desconto=comis+imp;
+    if(desconto>=0.99)desconto=0.99; // safety cap
+    let precoFinal=precoComFrete/(1-desconto);
+    let valComis=precoFinal*comis;
+    let valImp=precoFinal*imp;
+    let lucroReal=precoFinal-custoProd-frete-valComis-valImp;
+    if(comis>0){$('fBk6r').style.display='flex';$('fBk6').textContent=fmt(valComis);}
+    if(imp>0){$('fBk7r').style.display='flex';$('fBk7').textContent=fmt(valImp);}
+    $('fdmSP').textContent=fmt(precoFinal);
+    $('fdmSS').textContent='Lucro líquido: '+fmt(lucroReal)+' ('+(custoProd>0?((lucroReal/custoProd)*100).toFixed(0):0)+'% sobre custo)';
+    sb.style.display='block';
+  } else {
+    sb.style.display='none';
+  }
+
+  const r=$('fdmRes');
+  if(!r.classList.contains('show')){r.classList.add('show');}
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// === RESIN ===
+function selRes(b){document.querySelectorAll('#rGrid .printer-btn').forEach(x=>x.classList.remove('sel-p'));b.classList.add('sel-p');const w=+b.dataset.watts;if(w===0){$('rCW').classList.add('show');rW=v('rCWin');}else{$('rCW').classList.remove('show');rW=w;}updRE();}
+$('rCWin').oninput=function(){rW=Math.max(0,parseFloat(this.value)||0);updRE();};
+$('rH').oninput=updRE;$('rM').oninput=updRE;$('rT').oninput=updRE;
+function updRE(){const h=v('rH')+v('rM')/60,t=v('rT');if(rW>0&&h>0&&t>0){$('rEC').textContent=fmt((rW/1000)*h*t);$('rEI').style.display='flex';}else{$('rEI').style.display='none';}}
+function togRes(){rOp=!rOp;$('rTog').classList.toggle('on-p',rOp);$('rOF').classList.toggle('open',rOp);if(!rOp){['rMoH','rMoM','rMoV'].forEach(i=>$(i).value='');$('rMoP').style.display='none';}}
+function gRMo(){return(v('rMoH')+v('rMoM')/60)*v('rMoV');}
+function uRMo(){const c=gRMo();if(c>0){$('rMoPV').textContent=fmt(c);$('rMoP').style.display='flex';}else{$('rMoP').style.display='none';}}
+['rMoH','rMoM','rMoV'].forEach(i=>$(i).oninput=uRMo);
+function rRoi(m){rRm=m;const b=document.querySelectorAll('#rRM button');b[0].classList.toggle('active',m==='p');b[1].classList.toggle('active',m==='f');$('rRP').style.display=m==='p'?'block':'none';$('rRF').style.display=m==='f'?'block':'none';}
+
+function calcRes(){
+  const cR=(v('rMl')/1000)*v('rCL'),tH=v('rH')+v('rM')/60,cE=(rW/1000)*tH*v('rT'),ipa=v('rIpa'),cons=v('rCons'),emb=v('rEmb'),mo=rOp?gRMo():0;
+  const frete=v('rFrete'),comis=Math.min(v('rComis'),99)/100,imp=Math.min(v('rImp'),99)/100;
+  const cC=ipa+cons,custoProd=cR+cE+cC+emb+mo;
+
+  // Reset all conditional rows
+  ['rBk5r','rBk6r','rBk7r','rBk8r'].forEach(id=>$(id).style.display='none');
+
+  $('rTot').textContent=fmt(custoProd);$('rBk1').textContent=fmt(cR);$('rBk2').textContent=fmt(cE);$('rBk3').textContent=fmt(cC);$('rBk4').textContent=fmt(emb);
+  if(mo>0){$('rBk5r').style.display='flex';$('rBk5').textContent=fmt(mo);}
+  if(frete>0){$('rBk6r').style.display='flex';$('rBk6').textContent=fmt(frete);}
+
+  const pct=v('rRPv'),fix=v('rRFv'),sb=$('rSB');
+  let precoBase=0;
+  if(rRm==='p'&&pct>0){precoBase=custoProd*(1+pct/100);}
+  else if(rRm==='f'&&fix>0){precoBase=custoProd+fix;}
+
+  if(precoBase>0){
+    let precoComFrete=precoBase+frete;
+    let desconto=comis+imp;
+    if(desconto>=0.99)desconto=0.99;
+    let precoFinal=precoComFrete/(1-desconto);
+    let valComis=precoFinal*comis;
+    let valImp=precoFinal*imp;
+    let lucroReal=precoFinal-custoProd-frete-valComis-valImp;
+    if(comis>0){$('rBk7r').style.display='flex';$('rBk7').textContent=fmt(valComis);}
+    if(imp>0){$('rBk8r').style.display='flex';$('rBk8').textContent=fmt(valImp);}
+    $('rSP').textContent=fmt(precoFinal);
+    $('rSS').textContent='Lucro líquido: '+fmt(lucroReal)+' ('+(custoProd>0?((lucroReal/custoProd)*100).toFixed(0):0)+'% sobre custo)';
+    sb.style.display='block';
+  } else {
+    sb.style.display='none';
+  }
+
+  const r=$('rRes');
+  if(!r.classList.contains('show')){r.classList.add('show');}
+  r.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
